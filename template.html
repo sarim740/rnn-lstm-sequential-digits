@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Digit lab | RNN vs LSTM</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f5ef;color:#182d31;font:16px/1.45 Arial;margin:0}main{max-width:1000px;margin:auto;padding:4vw 20px}header,footer,.line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header,footer,small{font:bold 12px monospace;letter-spacing:1px}header{padding-bottom:19px;border-bottom:1px solid #bbc7c3}h1{font:normal clamp(36px,5vw,62px) Georgia;margin:32px 0 8px;letter-spacing:-1.6px}p{color:#506365;margin:0 0 26px}.lab{display:grid;grid-template-columns:1fr 1.6fr;gap:20px}article,section{padding:24px;border-radius:18px;background:white;border:1px solid #dfe3de}section{background:#142e32;color:white}#grid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:18px auto;max-width:258px}i{aspect-ratio:1;border-radius:3px}button{border:1px solid #93aaa8;border-radius:8px;padding:11px;color:inherit;background:none;cursor:pointer;font-weight:bold}button:hover{background:#30565b}button:first-child{background:#bef89a;color:#142e32;border-color:transparent}.models{display:grid;gap:14px}strong{font-size:48px;line-height:1}b{font-size:21px}em{font:14px monospace}.bars{display:flex;align-items:end;height:54px;gap:6px;margin:8px 0 24px}.bars div{flex:1;position:relative;background:var(--c);min-height:2px;border-radius:4px 4px 0 0}.bars span{position:absolute;top:100%;width:100%;text-align:center;font:14px/1.8 monospace}footer{margin-top:24px;letter-spacing:0}#RNN{--c:#008379}#LSTM{--c:#7852c3}b,strong{color:var(--c)}@media(max-width:650px){.lab{grid-template-columns:1fr}main{padding:20px 12px}}
+</style>
+<main><header><span>SEQUENCE LAB &nbsp; / &nbsp; 03B</span>DEEP LEARNING &nbsp; 6A &amp; 6B</header>
+<h1>Can both models read this digit?</h1><p>Each network reads eight rows from top to bottom. Compare its prediction and probability for each digit.</p>
+<div class="lab"><section><div class="line"><small id="sample"></small><small id="truth"></small></div><div id="grid"></div>
+<div class="line"><button onclick="show(n+1)">Next digit →</button><button onclick="different()">Find disagreement</button></div></section>
+<div class="models" aria-live="polite"><article id="RNN"></article><article id="LSTM"></article></div></div>
+<footer>TEST SET · 360 DIGITS <span>RNN &nbsp; 96.67% &nbsp; / &nbsp; LSTM &nbsp; 97.22%</span></footer></main>
+<script>
+const data=__DATA__;
+const affine=(x,W,b)=>b.map((a,j)=>x.reduce((v,t,k)=>v+t*W[k][j],a));
+const sig=x=>1/(1+Math.exp(-x));
+function predict(rows,key){
+ const [W,b,V,a]=data[key].weights;
+ let h=Array(32).fill(0),c=h.slice();
+ for(let row of rows){
+  let u=affine(row.map(t=>t/16).concat(h),W,b);
+  if(key==='RNN') h=u.map(Math.tanh);
+  else h=h.map((_,j)=>{
+   c[j]=sig(u[j+32])*c[j]+sig(u[j])*Math.tanh(u[j+96]);
+   return sig(u[j+64])*Math.tanh(c[j]);
+  });
+ }
+ let z=affine(h,V,a),e=z.map(v=>Math.exp(v-Math.max(...z)));
+ return e.map(v=>v/e.reduce((a,b)=>a+b));
+}
+let n=0;
+function show(k){
+ n=k%360;
+ let rows=data.samples[n],y=data.labels[n];
+ document.querySelector('#sample').textContent='SAMPLE '+(n+1)+' / 360';
+ document.querySelector('#truth').textContent='LABEL '+y;
+ document.querySelector('#grid').innerHTML=rows.flat().map(v=>'<i style="background:rgba(190,248,154,'+(.06+.94*v/16)+')"></i>').join('');
+ for(let key of ['RNN','LSTM']){
+  let p=predict(rows,key),m=Math.max(...p),d=p.indexOf(m);
+  document.getElementById(key).innerHTML='<div class="line"><b>'+key+'</b><em>'+(d===y?'Correct':'Incorrect')+' · '+(m*100).toFixed(1)+'%</em><strong>'+d+'</strong></div><div class="bars">'+p.map((v,j)=>'<div title="'+(100*v).toFixed(2)+'%" style="height:'+v*100+'%"><span>'+j+'</span></div>').join('')+'</div>';
+ }
+}
+function different(){let k=n;do{k=(k+1)%360}while(k!==n&&data.RNN.predictions[k]===data.LSTM.predictions[k]);show(k)}
+show(0)
+</script></html>

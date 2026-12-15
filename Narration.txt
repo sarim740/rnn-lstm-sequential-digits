@@ -1,0 +1,17 @@
+Reading digits row by row
+Can a recurrent network read a handwritten digit one row at a time? This experiment compares a basic recurrent neural network with a long short term memory network, or L S T M.
+
+One dataset, identical splits
+The digits dataset contains seventeen hundred and ninety seven images. Each has eight rows of eight pixels. We divide pixel values by sixteen, then pass the rows in order from top to bottom. Both models see exactly the same splits.
+
+How the networks learn
+The basic R N N updates its hidden state with each row. The L S T M uses gates to control what it keeps, adds, and reveals. Both classifiers use the final state to predict one of ten digits. We keep the weights with the lowest validation loss.
+
+When both models miss
+Here is an example you can find in the demo by selecting Find disagreement. The true label is one. The basic network predicts eight, while the gated network predicts two. Neither got this example right.
+
+Two more correct predictions
+Across the test set, the two models agreed on three hundred and forty three correct answers. The L S T M alone got seven more right. The R N N alone got five more right. That leaves a difference of just two digits.
+
+What does that gain cost?
+The gated model took almost three times as long to train. The basic network also had lower test cross entropy. For short sequences and a limited compute budget, the basic model is a good choice. More runs with different seeds would help test whether the small accuracy advantage holds.
