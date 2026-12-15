@@ -1,7 +1,7 @@
 # Sequential digits — RNN vs LSTM
 
 Deep Learning 6A & 6B · Assignment 3, Part B
-[Open the live demo](https://digit-sequence-lab-6ab-261215.sarimpoint.chatgpt.site) · [Report](Report.pdf) · [Presentation](Presentation.mp4)
+[Open the live demo](https://rnn-lstm-sequential-digits.vercel.app) · [Report](Report.pdf) · [Presentation](Presentation.mp4)
 
 
 Download [index.html](index.html) and open it locally in a browser. The embedded JavaScript runs both trained networks on the selected image. Click **Find disagreement** to jump to the next example with different predictions. Bar heights show softmax probabilities. The label comes from the dataset and is never an input to either model.
